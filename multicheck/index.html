@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shariah Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* page names mapped onto the Screener house tokens (set by bots/brand.py at the end of this style block) */
+:root{
+  --card:var(--panel); --ink:var(--fg); --mute:var(--muted); --grey:var(--muted); --grey-bg:var(--soft);
+  --green:var(--good); --amber:var(--warn); --red:var(--bad);
+  --green-bg:#e2f0e8; --amber-bg:#f7ecd9; --red-bg:#f7e2df;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --green-bg:#16301f; --amber-bg:#33280f; --red-bg:#38201d; }
+}
+:root[data-theme="dark"]{ --green-bg:#16301f; --amber-bg:#33280f; --red-bg:#38201d; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--f-body)}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 60px}
+h1,h2{font-family:var(--f-display);font-weight:600}
+h1{font-size:24px;margin:0 0 4px}
+.sq,.score,.chip,td.tk b{font-family:var(--f-mono)}
+.sub{color:var(--mute);margin:0 0 20px;font-size:14px}
+.search{position:relative}
+.search input{width:100%;font-size:18px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);outline:none}
+.search input:focus{border-color:var(--accent)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.sugg div{padding:9px 14px;cursor:pointer;display:flex;gap:10px}
+.sugg div b{min-width:64px}
+.sugg div span{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sugg div.on,.sugg div:hover{background:var(--grey-bg)}
+.recent{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.recent button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.head h2{margin:0;font-size:24px}
+.head .nm{color:var(--mute);font-size:14px}
+.verdict{font-weight:600;font-size:15px;margin-top:10px}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:12px 0 6px;background:var(--grey-bg)}
+.bar i{display:block}
+.legend{font-size:13px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:20px 0 8px}
+.row{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .pn{font-weight:600}
+.row .dt{color:var(--mute);font-size:13px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.green{color:var(--green);background:var(--green-bg)} .amber{color:var(--amber);background:var(--amber-bg)}
+.red{color:var(--red);background:var(--red-bg)} .grey{color:var(--grey);background:var(--grey-bg)}
+a{color:var(--accent)} .row a{font-size:13px;white-space:nowrap}
+.manual{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.manual a{display:block;border:1px solid var(--line);border-radius:10px;padding:8px 11px;text-decoration:none;color:var(--ink)}
+.manual a small{display:block;color:var(--mute)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:14px}
+.meta button{background:none;border:0;color:var(--accent);cursor:pointer;font-size:12px;padding:0}
+.trade{margin-top:12px;padding:10px 14px;border-radius:10px;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.trade b{font-family:var(--f-display);font-size:16px}
+.trade span,.trade small{color:var(--ink)} .trade small{color:var(--mute);font-size:12px}
+.loading{color:var(--mute)}
+.err{color:var(--red)}
+.note{font-size:12px;color:var(--mute);margin-top:18px}
+.tabs{display:flex;gap:4px;background:var(--grey-bg);padding:4px;border-radius:12px;margin-bottom:22px;width:fit-content;max-width:100%}
+.tabs button{border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:8px 16px;border-radius:9px;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+textarea{width:100%;font-size:16px;line-height:1.4;font-family:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);outline:none;resize:vertical}
+textarea:focus{border-color:var(--accent)}
+.mbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.mbtns button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:8px 14px;border-radius:10px;cursor:pointer}
+.mbtns button.pri{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.mbtns button:disabled{opacity:.5;cursor:default}
+#mmsg{font-size:13px;color:var(--mute)}
+.tblwrap{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 10px;text-align:center;border-top:1px solid var(--line);white-space:nowrap}
+thead th{border-top:0;color:var(--mute);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--card)}
+td.tk,th.tk{text-align:left;position:sticky;left:0;background:var(--card)}
+td.tk b{display:block;font-size:14px} td.tk small{color:var(--mute)}
+td.tk a{cursor:pointer;color:var(--ink);text-decoration:none}
+.sq{display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:6px;font-weight:700;font-size:12px}
+.score{font-weight:700}
+tr.pending td:not(.tk){color:var(--mute)}
+@media (max-width:560px){.row{grid-template-columns:1fr auto}.row .pn{grid-column:1/-1}}
+/*nk-brand*/
+:root { --brand: #000000; --brand-fg: #f2f2f2; --brass: #ff9e1b; --brass-hi: #ff9e1b; --bg: #000000; --panel: #0a0a0a; --fg: #f2f2f2; --muted: #8c8c8c; --line: #2b2b2b; --soft: #151515;
+  --accent: #ff9e1b; --good: #2bd96b; --bad: #ff4b4b; --warn: #ffd400; --head: #1b3a8c; --cyan: #4cc9ff; --entry: #4cc9ff;
+  --c-breakout: #ff9e1b; --c-pullback: #4cc9ff; --c-momentum: #2bd96b; --c-high52: #c792ff; --c-friday: #ffd400; --c-spus: #8c8c8c;
+  --f-display: "IBM Plex Mono", Consolas, ui-monospace, monospace; --f-body: "IBM Plex Mono", Consolas, ui-monospace, monospace; --f-mono: "IBM Plex Mono", Consolas, ui-monospace, monospace; color-scheme: dark;  }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --brand: #000000; --brand-fg: #f2f2f2; --brass: #ff9e1b; --brass-hi: #ff9e1b; --bg: #000000; --panel: #0a0a0a; --fg: #f2f2f2; --muted: #8c8c8c; --line: #2b2b2b; --soft: #151515;
+  --accent: #ff9e1b; --good: #2bd96b; --bad: #ff4b4b; --warn: #ffd400; --head: #1b3a8c; --cyan: #4cc9ff; --entry: #4cc9ff;
+  --c-breakout: #ff9e1b; --c-pullback: #4cc9ff; --c-momentum: #2bd96b; --c-high52: #c792ff; --c-friday: #ffd400; --c-spus: #8c8c8c;
+  --f-display: "IBM Plex Mono", Consolas, ui-monospace, monospace; --f-body: "IBM Plex Mono", Consolas, ui-monospace, monospace; --f-mono: "IBM Plex Mono", Consolas, ui-monospace, monospace; color-scheme: dark;  } }
+:root[data-theme="dark"] { --brand: #000000; --brand-fg: #f2f2f2; --brass: #ff9e1b; --brass-hi: #ff9e1b; --bg: #000000; --panel: #0a0a0a; --fg: #f2f2f2; --muted: #8c8c8c; --line: #2b2b2b; --soft: #151515;
+  --accent: #ff9e1b; --good: #2bd96b; --bad: #ff4b4b; --warn: #ffd400; --head: #1b3a8c; --cyan: #4cc9ff; --entry: #4cc9ff;
+  --c-breakout: #ff9e1b; --c-pullback: #4cc9ff; --c-momentum: #2bd96b; --c-high52: #c792ff; --c-friday: #ffd400; --c-spus: #8c8c8c;
+  --f-display: "IBM Plex Mono", Consolas, ui-monospace, monospace; --f-body: "IBM Plex Mono", Consolas, ui-monospace, monospace; --f-mono: "IBM Plex Mono", Consolas, ui-monospace, monospace; color-scheme: dark;  }
+.nk-band { background: var(--brand); color: var(--brand-fg); border-bottom: 1px solid var(--brass-hi); }
+.nk-in { max-width: 1320px; margin: 0 auto; padding-block: 9px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 22px; }
+.nk-mark { display: flex; align-items: center; gap: 10px; color: var(--brand-fg); text-decoration: none;
+  font: 600 0.8rem/1 "IBM Plex Mono", Consolas, monospace; letter-spacing: 0.2em; text-transform: uppercase; }
+.nk-mark svg { color: var(--brass-hi); flex: none; width: 20px !important; height: 20px !important; display: block; }
+.nk-mark span { white-space: nowrap; }
+.nk-nav { display: flex; flex-wrap: wrap; gap: 2px 16px; font: 500 0.78rem "IBM Plex Mono", Consolas, monospace; text-transform: uppercase; }
+.nk-nav a { color: var(--brass-hi); opacity: 0.8; text-decoration: none; padding: 3px 0; border-bottom: 2px solid transparent; }
+.nk-nav a:hover { opacity: 1; color: #fff; }
+.nk-nav a[aria-current="page"] { opacity: 1; color: #000; background: var(--brass-hi); padding: 3px 6px; border-bottom-color: transparent; }
+.nk-nav a:focus-visible, .nk-mark:focus-visible { outline: 2px solid #ffd400; outline-offset: 3px; }
+.nk-grp, .nk-cur, .nk-menu { display: none; }
+.eyebrow { color: var(--brass) !important; }
+html, body { background: var(--bg) !important; }
+*, *::before, *::after { border-radius: 0 !important; }
+h1, h2, h3 { color: var(--accent); letter-spacing: 0.02em; }
+a:not([class]) { color: var(--cyan, #4cc9ff); }
+::selection { background: #ff9e1b; color: #000; }
+/* the mono font is wider than Source Sans: let headings and long status pills wrap on a phone */
+h1, h2, h3 { overflow-wrap: anywhere; min-width: 0; flex-wrap: wrap; }
+@media (max-width: 640px) { .st { white-space: normal !important; } }
+/* phone (22/11/2026): menu = one scrolling strip, 44px tap targets, no sideways page scroll, standalone safe areas */
+@media (max-width: 640px) {
+  html, body { overflow-x: hidden; }
+  /* menu (22/11/2026): one slim bar (mark, page name, menu button); the 12 pages open as a full-screen list, grouped */
+  .nk-band { display: block !important; } .nk-in { width: 100%; box-sizing: border-box; min-width: 0; flex-wrap: nowrap; gap: 10px; padding-block: 8px; }
+  .nk-mark { padding: 4px 0; } .nk-mark span { display: none; }
+  .nk-cur { display: block; flex: 1; min-width: 0; font: 600 0.95rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--brass-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nk-menu { display: grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0; background: none; color: var(--brass-hi); border: 1px solid var(--line); cursor: pointer; position: relative; z-index: 101; }
+  .nk-menu svg { width: 22px; height: 22px; }
+  .nk-menu .x { display: none; } body.nk-open .nk-menu .x { display: block; } body.nk-open .nk-menu .bars { display: none; }
+  .nk-nav { display: none; position: fixed; inset: 0; z-index: 100; flex-direction: column; flex-wrap: nowrap; gap: 0; width: auto; overflow-y: auto; background: #000;
+    padding: 68px 16px calc(24px + env(safe-area-inset-bottom, 0px)); font-size: 1.05rem; }
+  body.nk-open { overflow: hidden; } body.nk-open .nk-nav { display: flex; }
+  .nk-grp { display: block; margin: 20px 0 4px; font: 500 0.7rem var(--f-mono); letter-spacing: .16em; color: var(--muted); }
+  .nk-grp:first-child { margin-top: 0; }
+  .nk-nav a, .nk-nav a[aria-current="page"] { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 12px; opacity: 1; border-bottom: 1px solid var(--line); white-space: normal; }
+  .nk-nav a::after { content: "\203A"; color: var(--brass-hi); font-size: 24px; }
+  .nk-nav a:not([aria-current="page"]) { color: var(--fg); }
+  .nk-nav a[aria-current="page"]::after { content: ""; }
+  table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  img, svg, canvas { max-width: 100%; }
+  button, [role="tab"], select, summary { min-height: 44px; }
+  input, select, textarea { font-size: 16px !important; }
+  /* simpler and bigger (22/11/2026, from the mobile preview): readable base size, roomier menu strip */
+  body { font-size: 15px; }
+}
+body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* selected filters and tabs look like the terminal's function keys */
+button[aria-pressed="true"], .chip[aria-pressed="true"], .tab[aria-selected="true"], [role="tab"][aria-selected="true"] {
+  background: var(--accent) !important; color: #000 !important; border-color: var(--accent) !important; }
+/*/nk-brand*/
+</style>
+<style id="nk-mobile">
+/* Phone layout (22/11/2026). Own block so `python brand.py` never strips it. */
+/* The house style is always dark (light text), but this page only darkened its verdict boxes when the device was in dark mode: a phone or PC in light mode got
+   pale boxes with light text, unreadable. Dark box colours, always: */
+:root { --green-bg: #16301f; --amber-bg: #33280f; --red-bg: #38201d; }
+@media (max-width: 640px) {
+  body { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .wrap { padding: 8px 12px 12px; }
+  h1 { font-size: 22px; }
+  .sub { margin-bottom: 12px; }
+
+  /* the two views: a bottom bar, like the other pages */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; width: auto; max-width: none; gap: 0; padding: 0 0 env(safe-area-inset-bottom, 0px);
+    background: #000; border-radius: 0; border-top: 1px solid var(--accent); }
+  .tabs button { flex: 1; min-height: 56px; border-radius: 0; border-right: 1px solid var(--line); background: #151515; color: var(--accent); font: 600 12px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; }
+  .tabs button:last-child { border-right: 0; }
+  .tabs button.on { background: var(--accent); color: #000; box-shadow: none; }
+
+  /* the search box stays at the top while you read a result */
+  .search { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 8px 0 6px; }
+  .search input { padding: 12px 14px; }
+  .sugg { top: calc(100% - 2px); }
+  .sugg div { min-height: 44px; align-items: center; padding: 8px 14px; }
+  .recent { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-top: 6px; }
+  .recent::-webkit-scrollbar { display: none; }
+  .recent button { flex: none; min-height: 40px; padding: 4px 14px; }
+
+  .card { padding: 14px; margin-top: 12px; }
+  .row a { padding: 12px 4px; }
+  .manual a { min-height: 44px; }
+  .meta button { min-height: 40px; padding: 0 6px; font-size: 13px; }
+
+  /* check many */
+  .mbtns { gap: 8px; }
+  .mbtns button { min-height: 44px; }
+  .mbtns .pri { flex: 1 1 100%; }
+  th, td { padding: 10px 8px; }
+  td.tk { min-width: 92px; }
+  td.tk small { display: block; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+  .sq { min-width: 26px; height: 26px; line-height: 26px; }
+}
+</style>
+<!--nk-app--><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NK"><meta name="apple-mobile-web-app-status-bar-style" content="black"><!--/nk-app-->
+</head>
+<body>
+<!--nk-band--><header class="nk-band"><div class="nk-in"><a class="nk-mark" href="/home"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14"/><rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)"/></g><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg><span>Shariah US Stock Screener</span></a><span class="nk-cur">Shariah Check</span><button type="button" class="nk-menu" aria-label="Menu" onclick="document.body.classList.toggle(&quot;nk-open&quot;)"><svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"/></svg></button><nav class="nk-nav" aria-label="Shariah US Stock Screener pages"><span class="nk-grp">DAILY</span><a href="/home">Home</a><a href="/morning">Morning</a><a href="/shariah" aria-current="page">Shariah Check</a><a href="/">Live</a><a href="/market">Market</a><a href="/terminal">Terminal</a><span class="nk-grp">REPORTS</span><a href="/factsheet">Factsheet</a><a href="/fundamentals">Fundamentals</a><a href="/portfolio">Portfolio</a><a href="/journal">Journal</a><a href="/plans">Trade plans</a><a href="/brief">Brief</a><span class="nk-grp">REVIEW</span><a href="/review">Review</a><a href="/backtest">Backtest</a></nav></div></header><!--/nk-band-->
+<div class="wrap">
+  <nav class="tabs" id="tabs">
+    <button data-v="single" class="on">Single stock</button>
+    <button data-v="many">Check many</button>
+  </nav>
+  <section id="v-single">
+  <h1>Shariah Multi-Check</h1>
+  <p class="sub">Type a US stock and see what each Shariah screener says about it.</p>
+  <div class="search">
+    <input id="q" placeholder="Ticker or company, e.g. NVDA or Apple" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus>
+    <div class="sugg" id="sugg" hidden></div>
+  </div>
+  <div class="recent" id="recent"></div>
+  <div id="out"></div>
+  </section>
+  <section id="v-many" hidden>
+    <h1>Check many</h1>
+    <p class="sub">Paste tickers separated by commas, spaces or new lines. Up to 30 at a time.</p>
+    <textarea id="mq" rows="3" placeholder="NVDA, AAPL, CRM, AMZN"></textarea>
+    <div class="mbtns">
+      <button class="pri" id="mrun">Check all</button>
+      <button id="msave">Save as my watchlist</button>
+      <button id="mload">Load my watchlist</button>
+      <span id="mmsg"></span>
+    </div>
+    <div id="mout"></div>
+  </section>
+  <p class="note">Verdicts come live from each platform's public page and are cached for 12 hours. Each one uses its own method, so they can disagree. <b>Tradable</b> follows your rule: one source showing Shariah is enough (your exclusion list still blocks a stock, and the bots also need enough liquidity). This is a lookup aid, not a fatwa.</p>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const q = $('#q'), sugg = $('#sugg'), out = $('#out');
+let tickers = [], idx = -1, list = [];
+const LABEL = {green:'Halal', amber:'Doubtful', red:'Not halal', grey:'No data'};
+// served by the Screener live dashboard at /shariah, or standalone by server.py at /
+const API = location.pathname.startsWith('/shariah') ? '/shariah/api/' : '/api/';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+fetch(API + 'tickers').then(r => r.json()).then(d => tickers = d);
+
+function getRecent(){ try { return JSON.parse(localStorage.getItem('smc_recent') || '[]'); } catch(e){ return []; } }
+function addRecent(t){ try { const r = [t, ...getRecent().filter(x => x !== t)].slice(0, 8); localStorage.setItem('smc_recent', JSON.stringify(r)); } catch(e){} drawRecent(); }
+function drawRecent(){ $('#recent').innerHTML = getRecent().map(t => `<button data-t="${esc(t)}">${esc(t)}</button>`).join(''); }
+$('#recent').onclick = e => { if (e.target.dataset.t) run(e.target.dataset.t); };
+drawRecent();
+
+q.oninput = () => {
+  const s = q.value.trim().toUpperCase();
+  if (!s){ sugg.hidden = true; return; }
+  const a = tickers.filter(([t]) => t.startsWith(s));
+  const b = tickers.filter(([t, n]) => !t.startsWith(s) && n.toUpperCase().includes(s));
+  list = [...a, ...b].slice(0, 8); idx = -1;
+  sugg.innerHTML = list.map(([t, n], i) => `<div data-i="${i}"><b>${esc(t)}</b><span>${esc(n)}</span></div>`).join('');
+  sugg.hidden = !list.length;
+};
+sugg.onmousedown = e => { const d = e.target.closest('div[data-i]'); if (d) run(list[+d.dataset.i][0]); };
+q.onkeydown = e => {
+  const items = [...sugg.children];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    if (!items.length) return; e.preventDefault();
+    idx = (idx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((el, i) => el.classList.toggle('on', i === idx));
+  } else if (e.key === 'Enter'){
+    const typed = q.value.trim().toUpperCase();
+    const exact = tickers.some(([tk]) => tk === typed);
+    const t = idx >= 0 ? list[idx][0] : exact ? typed : list.length ? list[0][0] : typed;
+    if (t) run(t);
+  } else if (e.key === 'Escape'){ sugg.hidden = true; }
+};
+q.onblur = () => setTimeout(() => sugg.hidden = true, 150);
+
+async function run(t, refresh){
+  sugg.hidden = true; q.value = t;
+  out.innerHTML = `<div class="card loading">Asking ${esc(t)} on 6 platforms… (first check takes about 5–15 seconds)</div>`;
+  try {
+    const r = await fetch(`${API}check?t=${encodeURIComponent(t)}${refresh ? '&refresh=1' : ''}`);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    addRecent(d.ticker); draw(d);
+  } catch(e){ out.innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+}
+
+function row(p){
+  const link = p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Open ↗</a>` : '';
+  return `<div class="row"><div class="pn">${esc(p.name)}</div>
+    <div><span class="chip ${p.status}">${esc(p.verdict)}</span> <span class="dt">${esc(p.detail)}</span></div>${link || '<span></span>'}</div>`;
+}
+
+// the any-one-source rule (12/11/2026): one green source = Shariah, so the bots may trade it
+function tradeBox(tr){
+  if (!tr) return '';
+  const by = tr.by.length ? `Qualified by ${tr.by.length} source${tr.by.length > 1 ? 's' : ''}: ${tr.by.map(esc).join(', ')}` : '';
+  return `<div class="trade ${tr.yes ? 'green' : 'red'}"><b>Tradable: ${tr.yes ? 'Yes' : 'No'}</b>
+    <span>${tr.yes ? esc(by) : esc(tr.why)}</span>${tr.yes ? `<small>${esc(tr.why)}</small>` : ''}</div>`;
+}
+
+function draw(d){
+  const P = d.platforms, n = {green:0, amber:0, red:0, grey:0};
+  P.forEach(p => n[p.status]++);
+  const known = P.length - n.grey;
+  const greens = P.filter(p => p.status === 'green').map(p => p.name);
+  let headline;
+  if (!known) headline = 'None of the platforms cover this ticker.';
+  else if (n.green === known) headline = `All ${known} platforms that cover it show green.`;
+  else if (n.red === known) headline = `All ${known} platforms that cover it say not halal.`;
+  else headline = `${n.green} of ${known} platforms show green` + (n.amber ? `, ${n.amber} doubtful` : '') + (n.red ? `, ${n.red} not halal` : '') + '.';
+  const seg = k => n[k] ? `<i class="${k}" style="width:${n[k] / P.length * 100}%;background:var(--${k})"></i>` : '';
+  out.innerHTML = `<div class="card">
+    <div class="head"><div><h2>${esc(d.ticker)}</h2><div class="nm">${esc(d.name || 'Not in the US$500M+ universe')}${d.sector ? ' · ' + esc(d.sector) : ''}</div></div></div>
+    ${tradeBox(d.tradable)}
+    <div class="verdict">${headline}</div>
+    ${greens.length ? `<div class="dt" style="color:var(--mute);font-size:13px;margin-top:2px">Green on: ${greens.map(esc).join(', ')}</div>` : ''}
+    <div class="bar">${seg('green')}${seg('amber')}${seg('red')}${seg('grey')}</div>
+    <div class="legend">${['green','amber','red','grey'].map(k => `<span><span class="dot" style="background:var(--${k})"></span>${LABEL[k]} ${n[k]}</span>`).join('')}</div>
+    <h3>Live from the platforms</h3>${P.map(row).join('')}
+    <h3>Reference checks</h3>${d.references.map(row).join('')}
+    <h3>Check these yourself (no public per-stock page)</h3>
+    <div class="manual">${d.manual.map(m => `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)} ↗<small>${esc(m.note)}</small></a>`).join('')}</div>
+    <div class="meta"><span>Checked ${esc(d.checked)}</span><button id="rf">Re-check now</button></div>
+  </div>`;
+  $('#rf').onclick = () => run(d.ticker, true);
+}
+
+// ---------- tabs ----------
+function show(v){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#v-single').hidden = v !== 'single'; $('#v-many').hidden = v !== 'many';
+  try { localStorage.setItem('smc_tab', v); } catch(e){}
+}
+const phone = matchMedia('(max-width: 640px)');
+$('#tabs').onclick = e => { if (e.target.dataset.v){ show(e.target.dataset.v); if (phone.matches) window.scrollTo(0, 0); } };
+
+// ---------- check many ----------
+const COLS = [['musaffa','Musaffa'],['zoya','Zoya'],['halalscreener','Halal Screener'],['ismystockhalal','Is My Stock Halal'],
+              ['muslimxchange','Muslim Xchange'],['halalterminal','Halal Terminal']];
+const REFS = [['spfunds','SPUS'],['nusaraya','Screener']];
+const MARK = {green:'✓', amber:'?', red:'✗', grey:'–'};
+const mq = $('#mq'), mout = $('#mout'), mmsg = $('#mmsg');
+let mres = {};
+
+function parseList(s){
+  return [...new Set(s.toUpperCase().split(/[\s,;]+/).map(x => x.trim()).filter(x => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(x)))].slice(0, 30);
+}
+function cell(p){ return p ? `<span class="sq ${p.status}" title="${esc(p.name + ': ' + p.verdict + (p.detail ? ' · ' + p.detail : ''))}">${MARK[p.status]}</span>` : '…'; }
+function drawTable(order){
+  const rows = order.map(t => {
+    const d = mres[t];
+    if (!d) return `<tr class="pending"><td class="tk"><b>${esc(t)}</b><small>checking…</small></td>${'<td>…</td>'.repeat(COLS.length + REFS.length + 2)}</tr>`;
+    const byId = Object.fromEntries([...d.platforms, ...d.references].map(p => [p.id, p]));
+    const known = d.platforms.filter(p => p.status !== 'grey').length;
+    const g = d.platforms.filter(p => p.status === 'green').length;
+    const sc = !known ? 'grey' : g === known ? 'green' : g >= known / 2 ? 'amber' : 'red';
+    return `<tr><td class="tk"><a data-t="${esc(t)}"><b>${esc(t)}</b><small>${esc(d.name || '—')}</small></a></td>
+      ${COLS.map(([id]) => `<td>${cell(byId[id])}</td>`).join('')}
+      <td class="score"><span class="chip ${sc}">${g}/${known || 0}</span></td>
+      ${REFS.map(([id]) => `<td>${cell(byId[id])}</td>`).join('')}
+      <td>${d.tradable ? `<span class="chip ${d.tradable.yes ? 'green' : 'red'}" title="${esc(d.tradable.yes ? d.tradable.why : d.tradable.why)}">${d.tradable.yes ? 'Yes' : 'No'}</span>` : '–'}</td></tr>`;
+  }).join('');
+  mout.innerHTML = `<div class="tblwrap"><table><thead><tr><th class="tk">Stock</th>
+    ${COLS.map(([, n]) => `<th>${n}</th>`).join('')}<th>Green</th>${REFS.map(([, n]) => `<th>${n}</th>`).join('')}<th>Tradable</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+    <div class="legend" style="margin-top:10px"><span><span class="sq green">✓</span> Halal</span><span><span class="sq amber">?</span> Doubtful</span>
+    <span><span class="sq red">✗</span> Not halal</span><span><span class="sq grey">–</span> No data</span><span>Hover a box for the platform's wording · click a stock for full detail</span></div>`;
+}
+mout.onclick = e => { const a = e.target.closest('a[data-t]'); if (a){ show('single'); run(a.dataset.t); if (phone.matches) window.scrollTo(0, 0); } };
+
+async function runMany(){
+  const list = parseList(mq.value);
+  if (!list.length){ mmsg.textContent = 'Type at least one ticker.'; return; }
+  mres = {}; drawTable(list); $('#mrun').disabled = true;
+  let i = 0, done = 0;
+  const worker = async () => {
+    while (i < list.length){
+      const t = list[i++];
+      try { const d = await (await fetch(`${API}check?t=${encodeURIComponent(t)}`)).json(); if (!d.error) mres[t] = d; else mres[t] = {ticker:t, name:d.error, platforms:[], references:[]}; }
+      catch(e){ mres[t] = {ticker:t, name:'Could not check', platforms:[], references:[]}; }
+      done++; mmsg.textContent = `Checked ${done} of ${list.length}…`; drawTable(list);
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  const green = t => (mres[t].platforms || []).filter(p => p.status === 'green').length;
+  list.sort((a, b) => green(b) - green(a));
+  drawTable(list); mmsg.textContent = `Done — ${list.length} stocks, most green first.`; $('#mrun').disabled = false;
+}
+$('#mrun').onclick = runMany;
+$('#msave').onclick = () => {
+  const l = parseList(mq.value);
+  try { localStorage.setItem('smc_watch', JSON.stringify(l)); mmsg.textContent = `Saved ${l.length} stocks as your watchlist.`; }
+  catch(e){ mmsg.textContent = 'This browser would not save it.'; }
+};
+$('#mload').onclick = () => {
+  let l = []; try { l = JSON.parse(localStorage.getItem('smc_watch') || '[]'); } catch(e){}
+  if (!l.length){ mmsg.textContent = 'No watchlist saved yet.'; return; }
+  mq.value = l.join(', '); runMany();
+};
+try { if (localStorage.getItem('smc_tab') === 'many') show('many'); } catch(e){}
+if (phone.matches) q.blur();   // a phone's keyboard would pop up over the page on load: let the user tap the box
+</script>
+</body>
+</html>

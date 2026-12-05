@@ -1,0 +1,25 @@
+SHARIAH MULTI-CHECK (standalone, not part of the Screener dashboard yet)
+
+How to use
+  Double-click "Start Multi-Check.bat". The browser opens http://127.0.0.1:8765
+  Type a ticker or company name, then press Enter. Keep the black window open while you use it.
+
+What it shows for each stock
+  Live from 6 platforms (read from each site's public stock page):
+    Musaffa, Zoya, Halal Screener, Is My Stock Halal, Muslim Xchange, Halal Terminal
+  Reference checks:
+    SP Funds SPUS holdings, plus the Own screen (read-only from ..\shariah-screener\data)
+  Links only (no public per-stock page): Islamicly, Akinda, PIF, Tabadulat, halal.sh,
+    Halal Stocks, RizqX, Amal Invest, BDS Halal, Barakah, ShariahLab AI,
+    Halal Trading Room, Shariah Quant
+  Left out on purpose (not screeners): Syafie advisory, HelalFinans (X account),
+    Faith-Driven Investing, limitup.yuzi, and the duplicate halaltradingroom entry
+
+Colours: green = halal / compliant, amber = doubtful / questionable,
+         red = not halal, grey = not covered or no data
+
+Files
+  server.py   local server, caches each ticker for 12 hours in cache\
+  sources.py  one reader per platform. If a site changes its page layout,
+              that platform shows "Not covered" and its regex here needs updating.
+  index.html  the search page

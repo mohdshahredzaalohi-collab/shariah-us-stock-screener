@@ -1,0 +1,7 @@
+__pycache__/
+*.bak
+*.log
+*.err
+multicheck/cache/
+multicheck/sweep.json
+.env

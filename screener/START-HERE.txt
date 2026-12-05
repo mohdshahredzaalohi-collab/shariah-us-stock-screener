@@ -1,0 +1,12 @@
+Shariah US Stock Screener - Shariah Screener
+
+1. Open the Claude desktop app > Code tab (or run `claude` in a terminal inside this folder).
+2. Choose this folder (Documents\Screener-Kapital\shariah-screener) as the project.
+3. Make sure moomoo OpenD is running and logged in.
+4. Paste this first prompt:
+
+   Read CLAUDE.md. Fetch current market cap and 24/36-month average market caps
+   (moomoo OpenD read-only first, yfinance as fallback), re-pull any missing SEC debt
+   figures, apply the 8 Shariah screens, grades, stability and fail price, then build
+   the offline dashboard and a WhatsApp summary. Ask me for the Shariah US Stock Screener
+   entry/exit rules before building the Setups tab.
