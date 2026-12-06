@@ -11,7 +11,7 @@ from pathlib import Path
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/130.0 Safari/537.36")
-SCREENER_DATA = Path(__file__).resolve().parents[1] / "shariah-screener" / "data"  # sibling folder, both laptops (17/11/2026)
+SCREENER_DATA = Path(__file__).resolve().parents[1] / "screener" / "data"  # sibling folder in this repo
 # Optional private companion project (holdings, sector rules, exclusions). Set SCREENER_EXTRA to its folder; absent = skipped.
 _NEW_PROJECT = Path(os.environ.get("SCREENER_EXTRA", "__none__"))
 
@@ -136,7 +136,7 @@ def _universe():
 
 _ROWS = {"mtime": None, "rows": {}}
 STANDARDS = ["AAOIFI", "DJIM", "SP", "MSCI", "FTSE", "SC", "KMI", "DSN"]
-BOTS = (_NEW_PROJECT if _NEW_PROJECT.is_dir() else _NEW) / "bots"
+BOTS = _NEW_PROJECT / "bots"  # optional private extras; unused when SCREENER_EXTRA is not set
 SWEEP = Path(__file__).resolve().parent / "sweep.json"
 
 

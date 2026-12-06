@@ -6,6 +6,8 @@ Every ratio traces to an SEC filing or a price source, and missing data shows as
 > **Disclaimer.** This is a screening tool, **not a fatwa and not financial advice**. Check results with a
 > qualified Shariah scholar and do your own research before trading. Data may be stale or wrong.
 
+**New here?** Start with [`INSTALL.md`](INSTALL.md) (step by step for beginners), then [`VIEWING.md`](VIEWING.md) (how to read the pages) and [`CONSIDERATIONS.md`](CONSIDERATIONS.md) (limits and good practice).
+
 ## What it does
 `screener/` screens each stock against 8 standards: AAOIFI, MSCI Islamic, FTSE Shariah, DJIM, S&P Shariah,
 SC Malaysia, Pakistan KMI and Indonesia DSN-MUI. Steps:
@@ -25,7 +27,7 @@ on 06/11/2026; AAOIFI Standard 21 is not freely published, and S&P's thresholds 
 
 ## Running
 ```
-pip install pandas requests yfinance
+pip install -r requirements.txt
 python screener/scripts/run_all.py
 ```
 Set `SEC_USER_AGENT` to your contact email (the SEC requires one). Set `SCREENER_EXTRA` to an optional folder of
