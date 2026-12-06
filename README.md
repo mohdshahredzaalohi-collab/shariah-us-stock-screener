@@ -34,3 +34,10 @@ build needs a local moomoo OpenD (read-only). Set `SCREENER_EXTRA` to an optiona
 
 ## Contributing
 Issues and pull requests welcome, especially for correcting thresholds or adding sources.
+
+## Website verdicts (multicheck data)
+`multicheck/cache/` and `multicheck/sweep.json` hold each website's Shariah verdict per ticker, collected by
+`multicheck/sweep.py` on 05/12/2026. Each record links to the source page. The verdicts belong to their respective
+sites (Musaffa, Zoya, Halal Screener and others), and are shown for comparison only. Rights holders who want their
+data removed can open an issue and it will be taken down. A site's verdict can change at any time, so check it
+at the source before acting.

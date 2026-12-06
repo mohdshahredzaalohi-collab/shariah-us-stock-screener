@@ -1,0 +1,141 @@
+{
+ "ticker": "MHO",
+ "name": "M/I Homes",
+ "sector": "Consumer Discretionary",
+ "checked": "12/11/2026 12:10",
+ "platforms": [
+  {
+   "id": "musaffa",
+   "name": "Musaffa",
+   "url": "https://musaffa.com/stock/MHO/",
+   "verdict": "Halal",
+   "detail": "Method: AAOIFI-based",
+   "status": "green"
+  },
+  {
+   "id": "zoya",
+   "name": "Zoya",
+   "url": "https://zoya.finance/stocks/mho",
+   "verdict": "Shariah-compliant",
+   "detail": "AAOIFI standard",
+   "status": "green"
+  },
+  {
+   "id": "halalscreener",
+   "name": "Halal Screener",
+   "url": "https://halalscreener.app/en/stock/MHO",
+   "verdict": "Not Halal",
+   "detail": "Score 0/100",
+   "status": "red"
+  },
+  {
+   "id": "ismystockhalal",
+   "name": "Is My Stock Halal",
+   "url": "https://ismystockhalal.com/companies/MHO",
+   "verdict": "Not Halal",
+   "detail": "",
+   "status": "red"
+  },
+  {
+   "id": "muslimxchange",
+   "name": "Muslim Xchange",
+   "url": "https://muslimxchange.com/ticker/mho/",
+   "verdict": "Compliant",
+   "detail": "",
+   "status": "green"
+  },
+  {
+   "id": "halalterminal",
+   "name": "Halal Terminal",
+   "url": "https://www.halalterminal.com/stocks/MHO",
+   "verdict": "Compliant",
+   "detail": "Screens 5 standards",
+   "status": "green"
+  }
+ ],
+ "references": [
+  {
+   "id": "spfunds",
+   "name": "SP Funds (SPUS)",
+   "url": "https://www.sp-funds.com/spus/",
+   "verdict": "Outside SPUS range",
+   "detail": "SPUS only holds S&P 500 names",
+   "status": "grey"
+  },
+  {
+   "id": "ownscreen",
+   "name": "Own screen",
+   "url": "",
+   "status": "red",
+   "verdict": "Not eligible",
+   "detail": "Grade A \u00b7 3/3 standards pass \u00b7 data Medium"
+  }
+ ],
+ "manual": [
+  {
+   "name": "Islamicly",
+   "url": "https://www.islamicly.com",
+   "note": "App only; scholar-certified ratings"
+  },
+  {
+   "name": "Akinda",
+   "url": "https://akinda.io",
+   "note": "App; web certificate currently expired"
+  },
+  {
+   "name": "Practical Islamic Finance",
+   "url": "https://pif.finance",
+   "note": "Login required"
+  },
+  {
+   "name": "Tabadulat",
+   "url": "https://tabadulat.com",
+   "note": "Brokerage app (ADGM)"
+  },
+  {
+   "name": "halal.sh",
+   "url": "https://halal.sh",
+   "note": "Search on the site; API is paid"
+  },
+  {
+   "name": "Halal Stocks",
+   "url": "https://halalstocks.co",
+   "note": "Web certificate currently expired"
+  },
+  {
+   "name": "RizqX",
+   "url": "https://rizqx.sg",
+   "note": "Singapore app"
+  },
+  {
+   "name": "Amal Invest",
+   "url": "https://amalinvest.com",
+   "note": "Portfolio app"
+  },
+  {
+   "name": "BDS Halal",
+   "url": "https://bdshalal.com",
+   "note": "Adds BDS ethics screen"
+  },
+  {
+   "name": "Barakah",
+   "url": "https://barakah.io",
+   "note": "Community / wealth app"
+  },
+  {
+   "name": "ShariahLab AI",
+   "url": "https://shariahlab.io",
+   "note": "AI analysis tool"
+  },
+  {
+   "name": "Halal Trading Room",
+   "url": "https://halaltradingroom.com",
+   "note": "Signals / research, paid"
+  },
+  {
+   "name": "Shariah Quant",
+   "url": "https://shariahquant.com",
+   "note": "Model portfolios, not a per-stock lookup"
+  }
+ ]
+}

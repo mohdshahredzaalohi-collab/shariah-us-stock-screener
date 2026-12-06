@@ -1,0 +1,123 @@
+{
+ "ticker": "PLTR",
+ "name": "Palantir Technologies",
+ "sector": "Information Technology",
+ "checked": "23/11/2026 01:10",
+ "platforms": [
+  {
+   "id": "musaffa",
+   "name": "Musaffa",
+   "url": "https://musaffa.com/stock/PLTR/",
+   "verdict": "Doubtful",
+   "detail": "Method: AAOIFI-based",
+   "status": "amber"
+  },
+  {
+   "id": "zoya",
+   "name": "Zoya",
+   "url": "https://zoya.finance/stocks/pltr",
+   "verdict": "Questionable",
+   "detail": "AAOIFI standard",
+   "status": "amber"
+  },
+  {
+   "id": "halalscreener",
+   "name": "Halal Screener",
+   "url": "https://halalscreener.app/en/stock/PLTR",
+   "verdict": "Doubtful",
+   "detail": "Score 77/100",
+   "status": "amber"
+  },
+  {
+   "id": "ismystockhalal",
+   "name": "Is My Stock Halal",
+   "url": "https://ismystockhalal.com/companies/PLTR",
+   "verdict": "Questionable",
+   "detail": "",
+   "status": "amber"
+  },
+  {
+   "id": "muslimxchange",
+   "name": "Muslim Xchange",
+   "url": "https://muslimxchange.com/ticker/pltr/",
+   "verdict": "Compliant",
+   "detail": "",
+   "status": "green"
+  },
+  {
+   "id": "halalterminal",
+   "name": "Halal Terminal",
+   "url": "https://www.halalterminal.com/stocks/PLTR",
+   "verdict": "Not Compliant",
+   "detail": "Screens 5 standards",
+   "status": "red"
+  }
+ ],
+ "manual": [
+  {
+   "name": "Islamicly",
+   "url": "https://www.islamicly.com",
+   "note": "App only; scholar-certified ratings"
+  },
+  {
+   "name": "Akinda",
+   "url": "https://akinda.io",
+   "note": "App; web certificate currently expired"
+  },
+  {
+   "name": "Practical Islamic Finance",
+   "url": "https://pif.finance",
+   "note": "Login required"
+  },
+  {
+   "name": "Tabadulat",
+   "url": "https://tabadulat.com",
+   "note": "Brokerage app (ADGM)"
+  },
+  {
+   "name": "halal.sh",
+   "url": "https://halal.sh",
+   "note": "Search on the site; API is paid"
+  },
+  {
+   "name": "Halal Stocks",
+   "url": "https://halalstocks.co",
+   "note": "Web certificate currently expired"
+  },
+  {
+   "name": "RizqX",
+   "url": "https://rizqx.sg",
+   "note": "Singapore app"
+  },
+  {
+   "name": "Amal Invest",
+   "url": "https://amalinvest.com",
+   "note": "Portfolio app"
+  },
+  {
+   "name": "BDS Halal",
+   "url": "https://bdshalal.com",
+   "note": "Adds BDS ethics screen"
+  },
+  {
+   "name": "Barakah",
+   "url": "https://barakah.io",
+   "note": "Community / wealth app"
+  },
+  {
+   "name": "ShariahLab AI",
+   "url": "https://shariahlab.io",
+   "note": "AI analysis tool"
+  },
+  {
+   "name": "Halal Trading Room",
+   "url": "https://halaltradingroom.com",
+   "note": "Signals / research, paid"
+  },
+  {
+   "name": "Shariah Quant",
+   "url": "https://shariahquant.com",
+   "note": "Model portfolios, not a per-stock lookup"
+  }
+ ]
+}

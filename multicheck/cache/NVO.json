@@ -1,0 +1,123 @@
+{
+ "ticker": "NVO",
+ "name": "Novo-Nordisk A/S",
+ "sector": "Health Care",
+ "checked": "05/12/2026 17:58",
+ "platforms": [
+  {
+   "id": "musaffa",
+   "name": "Musaffa",
+   "url": "https://musaffa.com/stock/NVO/",
+   "verdict": "Halal",
+   "detail": "Method: AAOIFI-based",
+   "status": "green"
+  },
+  {
+   "id": "zoya",
+   "name": "Zoya",
+   "url": "https://zoya.finance/stocks/nvo",
+   "verdict": "Shariah-compliant",
+   "detail": "AAOIFI standard",
+   "status": "green"
+  },
+  {
+   "id": "halalscreener",
+   "name": "Halal Screener",
+   "url": "https://halalscreener.app/en/stock/NVO",
+   "verdict": "Halal",
+   "detail": "Score 87/100",
+   "status": "green"
+  },
+  {
+   "id": "ismystockhalal",
+   "name": "Is My Stock Halal",
+   "url": "https://ismystockhalal.com/companies/NVO",
+   "verdict": "Not Halal",
+   "detail": "",
+   "status": "red"
+  },
+  {
+   "id": "muslimxchange",
+   "name": "Muslim Xchange",
+   "url": "https://muslimxchange.com/ticker/nvo/",
+   "verdict": "Not covered",
+   "detail": "",
+   "status": "grey"
+  },
+  {
+   "id": "halalterminal",
+   "name": "Halal Terminal",
+   "url": "https://www.halalterminal.com/stocks/NVO",
+   "verdict": "Compliant",
+   "detail": "Screens 5 standards",
+   "status": "green"
+  }
+ ],
+ "manual": [
+  {
+   "name": "Islamicly",
+   "url": "https://www.islamicly.com",
+   "note": "App only; scholar-certified ratings"
+  },
+  {
+   "name": "Akinda",
+   "url": "https://akinda.io",
+   "note": "App; web certificate currently expired"
+  },
+  {
+   "name": "Practical Islamic Finance",
+   "url": "https://pif.finance",
+   "note": "Login required"
+  },
+  {
+   "name": "Tabadulat",
+   "url": "https://tabadulat.com",
+   "note": "Brokerage app (ADGM)"
+  },
+  {
+   "name": "halal.sh",
+   "url": "https://halal.sh",
+   "note": "Search on the site; API is paid"
+  },
+  {
+   "name": "Halal Stocks",
+   "url": "https://halalstocks.co",
+   "note": "Web certificate currently expired"
+  },
+  {
+   "name": "RizqX",
+   "url": "https://rizqx.sg",
+   "note": "Singapore app"
+  },
+  {
+   "name": "Amal Invest",
+   "url": "https://amalinvest.com",
+   "note": "Portfolio app"
+  },
+  {
+   "name": "BDS Halal",
+   "url": "https://bdshalal.com",
+   "note": "Adds BDS ethics screen"
+  },
+  {
+   "name": "Barakah",
+   "url": "https://barakah.io",
+   "note": "Community / wealth app"
+  },
+  {
+   "name": "ShariahLab AI",
+   "url": "https://shariahlab.io",
+   "note": "AI analysis tool"
+  },
+  {
+   "name": "Halal Trading Room",
+   "url": "https://halaltradingroom.com",
+   "note": "Signals / research, paid"
+  },
+  {
+   "name": "Shariah Quant",
+   "url": "https://shariahquant.com",
+   "note": "Model portfolios, not a per-stock lookup"
+  }
+ ]
+}
