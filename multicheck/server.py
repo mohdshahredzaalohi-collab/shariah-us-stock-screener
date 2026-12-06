@@ -28,7 +28,7 @@ STD_NAME = {"SP": "S&P"}
 def own_screen(t):
     r = sources.screen_rows().get(t)
     if not r:
-        return {"id": "nusaraya", "name": "Own screen", "url": "", "status": "grey",
+        return {"id": "ownscreen", "name": "Own screen", "url": "", "status": "grey",
                 "verdict": "Not in screen", "detail": "Outside the US$500M+ universe"}
     passes = sources.own_passes(r)
     v = "Strong" if r.get("strong") else "Eligible" if r.get("eligible") else \
@@ -37,7 +37,7 @@ def own_screen(t):
         v = "Business fails"
     st = "green" if passes else "red"
     names = ", ".join(STD_NAME.get(s, s) for s in passes) or "none"
-    return {"id": "nusaraya", "name": "Own screen", "url": "", "status": st, "verdict": v,
+    return {"id": "ownscreen", "name": "Own screen", "url": "", "status": st, "verdict": v,
             "detail": f"Grade {r.get('grade') or '-'} · passes: {names} · data {r.get('conf')}"}
 
 
