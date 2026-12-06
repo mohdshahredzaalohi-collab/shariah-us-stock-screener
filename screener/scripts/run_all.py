@@ -2,7 +2,7 @@
 
   python run_all.py           daily: prices and market caps, screen, dashboard, WhatsApp summary, phone page
   python run_all.py --full    weekly/quarterly: also rebuild the universe, re-pull SEC filings and yfinance financials
-Needs moomoo OpenD running (read-only quote calls only).
+No broker account needed: listings and prices come from public sources.
 """
 import subprocess
 import sys

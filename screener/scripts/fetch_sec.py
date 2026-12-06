@@ -3,6 +3,7 @@
 Writes data/sec_repull.json (one record per CIK, resumable). data/sec_fin.csv is never modified.
 No figure is estimated: each value carries the XBRL tag and period it came from.
 """
+import os
 import json
 import time
 from datetime import date
@@ -13,7 +14,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "sec_repull.json"
-UA = {"User-Agent": "ShariahUSStockScreener/1.0 (set your contact email here)"}
+UA = {"User-Agent": os.environ.get("SEC_USER_AGENT", "ShariahUSStockScreener/1.0 (set SEC_USER_AGENT to your contact email)")}
 FORMS = {"10-Q", "10-K", "10-Q/A", "10-K/A", "20-F", "40-F", "10-KT"}
 
 # Balance-sheet tags read at the latest balance-sheet date.

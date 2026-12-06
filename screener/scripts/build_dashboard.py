@@ -1,7 +1,7 @@
 """Build dashboard.html (single offline file, no external dependencies) and whatsapp_summary.txt from data/screened.json.
 
 Holdings come from files the morning job already wrote, so this script opens no trade connection:
-my_holdings.json (REAL account, exported by moomoo_export.py) and bots/paper/ledger.json (Paper Trading).
+my_holdings.json (optional: your own holdings file) and bots/paper/ledger.json (Paper Trading).
 """
 import os
 import json
@@ -24,6 +24,8 @@ def dmy(iso):
 
 def holdings(rows):
     by = {r["sym"]: r for r in rows}
+    if not (BOTS / "my_holdings.json").is_file():  # optional private files (SCREENER_EXTRA); a public run has none
+        return {"real": [], "real_exported": None, "paper": [], "paper_session": "N/A"}
     real = json.loads((BOTS / "my_holdings.json").read_text(encoding="utf-8"))
     exported = datetime.fromisoformat(real["exported_at"]).astimezone(timezone(timedelta(hours=8))).strftime("%d/%m/%Y %H:%M MYT")
     led = json.loads((BOTS / "bots" / "paper" / "ledger.json").read_text(encoding="utf-8"))
@@ -110,7 +112,7 @@ tbody tr.row{cursor:pointer}tbody tr.row:hover{background:var(--head)}td.name{ma
 <tr><td class="l">Pakistan KMI (reference)</td><td class="l">&lt; 33%</td><td class="l">Non-compliant investments &lt; 33%: no data, not tested</td><td class="l">–</td><td class="l">Total assets</td><td class="l">Confirmed: debt cut from 37% to 33% on 26/02/2026. CLAUDE.md said investments &lt; 30%, but the rule is 33% (30% was only suggested).</td></tr>
 <tr><td class="l">Indonesia DSN-MUI (reference)</td><td class="l">&lt; 45%</td><td class="l">–</td><td class="l">Non-halal income &lt; 5%</td><td class="l">Total assets</td><td class="l"><b>Changed:</b> POJK 8/2025 cut non-halal income from 10% to 5% (in force a year after it was issued). Debt falls from 45% to 33% gradually over 10 years. The yearly steps weren't found, so 45% is kept.</td></tr></tbody></table>
 <h2>Grade, pass count, confidence, stability, fail price</h2><ul><li><b>Eligible</b> (the default rule, 06/11/2026) means passing all 3 market-cap standards (AAOIFI, DJIM and S&amp;P), not on the exclusion list, and no debt warning. <b>Strong</b> means eligible and also passing all 3 asset-based standards (MSCI, FTSE and SC Malaysia). Those three use nearly the same test on total assets, so they're treated as one family, not three votes.</li><li><b>Pass count</b> shows how many of the 6 counted standards a stock passes, for example 5/6. It sits alongside the grade, which still comes from the strictest standard passed. So 5/6 with Grade B means only AAOIFI failed.</li>
-<li><b>Confidence</b> rates the data. High: SEC figures at the latest date, moomoo market cap, nothing missing. Medium: older filing, yfinance or share-count estimates, or a missing input. Low: debt looks understated, debt counted as zero because none was reported, short price history, or no grade.</li><li><b>A</b> passes AAOIFI. <b>B</b> fails AAOIFI, passes MSCI or FTSE. <b>C</b> passes only DJIM, S&amp;P or SC. <b>D</b> passes only DSN-MUI, or none. <b>N/A</b> means a missing input stops the grade being decided.</li>
+<li><b>Confidence</b> rates the data. High: SEC figures at the latest date, Nasdaq.com market cap, nothing missing. Medium: older filing, yfinance or share-count estimates, or a missing input. Low: debt looks understated, debt counted as zero because none was reported, short price history, or no grade.</li><li><b>A</b> passes AAOIFI. <b>B</b> fails AAOIFI, passes MSCI or FTSE. <b>C</b> passes only DJIM, S&amp;P or SC. <b>D</b> passes only DSN-MUI, or none. <b>N/A</b> means a missing input stops the grade being decided.</li>
 <li><b>AAOIFI fail price</b> = debt ÷ 0.30 ÷ shares. <b>Cushion</b> = (price − fail price) ÷ price.</li>
 <li><b>Stable</b> passes AAOIFI on market cap, has debt under 33% of assets, and a cushion of at least 20%. <b>Price-dependent</b> passes AAOIFI, but debt is 33%+ of assets or the cushion is under 20%. <b>Fails</b> fails AAOIFI or the business screen.</li>
 <li><b>Purification %</b> = interest income ÷ revenue, the only non-compliant income measured. Multiply by the dividend per share.</li></ul>
@@ -133,7 +135,7 @@ const gp=g=>`<span class="pill ${g=='A'?'good':g=='B'?'warn':g=='N/A'?'na':'bad'
 const sp=s=>`<span class="pill ${s=='Stable'?'good':s=='Price-dependent'?'warn':s=='Fails'?'bad':'na'}">${s}</span>`;
 const hp=s=>`<span class="pill ${s=='OK'?'good':s=='Watch'||s=='Check'?'warn':s=='Exit / purify'?'bad':'na'}">${s}</span>`;
 const tick=v=>v===true?'<span class="t y" title="Pass">✓</span>':v===false?'<span class="t n" title="Fail">✕</span>':'<span class="q" title="N/A">–</span>';
-$('#asof').textContent=`Built ${D.meta.built} · US stocks above $500M (${R.length.toLocaleString()} tickers) · Prices: moomoo OpenD · SPUS holdings ${D.meta.spus_date}`;
+$('#asof').textContent=`Built ${D.meta.built} · US stocks above $500M (${R.length.toLocaleString()} tickers) · Prices: Nasdaq.com · SPUS holdings ${D.meta.spus_date}`;
 const STD=[['AAOIFI','AAOIFI'],['MSCI','MSCI'],['FTSE','FTSE'],['DJIM','DJIM'],['SP','S&P'],['SC','SC'],['KMI','KMI*'],['DSN','DSN*']];
 const cp=c=>`<span class="pill ${c=='High'?'good':c=='Medium'?'warn':'bad'}">${c}</span>`;
 const COLS=[['sym','Ticker','l'],['name','Name','l'],['sector','Sector','l'],['grade','Grade','c'],['n_pass','Pass','c'],['conf','Confidence','c'],['stab','Stability','c'],['price','Price'],['fail','Fail price'],['cushion','Cushion'],['dm','Debt/Mcap'],['da','Debt/Assets'],['mcap','Mcap'],...STD.map(s=>['s_'+s[0],s[1],'c']),['spus','SPUS','c'],['purif','Purify %']];
@@ -218,12 +220,12 @@ def main():
     hold = holdings(rows)
     asofs = sorted(r["asof"] for r in rows if r["asof"])
     meta["sources"] = [
-        f"Price and market cap: moomoo OpenD get_market_snapshot, read-only, pulled at build ({meta['built']}). REITs have no moomoo cap, so they use the moomoo price × SEC cover-page shares.",
-        f"24/36-month averages: yfinance split-adjusted monthly closes to {dmy(meta['last_month'])} × today's shares. moomoo's history allowance wasn't used (71 of 100 slots left, and the bots need them).",
+        f"Price and market cap: the Nasdaq.com screener (yfinance where it has none), pulled at build ({meta['built']}). Where it has no market cap (some REITs), price × SEC cover-page shares is used.",
+        f"24/36-month averages: yfinance split-adjusted monthly closes to {dmy(meta['last_month'])} × today's shares.",
         f"Balance sheets: SEC data.sec.gov companyfacts, pulled 04/11/2026. Balance-sheet dates {dmy(asofs[0])} to {dmy(asofs[-1])}. Debt = LT debt + current portion + ST borrowings/CP + finance leases. data/sec_fin.csv is only a fallback.",
         f"ETF cross-check: SPUS official holdings dated {meta['spus_date']}. HLAL's published file is dated {meta['hlal_as_of']}, so it isn't used. UMMA/ISDU/MSCI USA Islamic weren't available.",
-        "Universe: every stock on NYSE, Nasdaq and NYSE American with market cap of at least US$500M (moomoo basic info and snapshots; the floor was US$2B until 07/11/2026). "
-        "S&P 500 members use GICS sectors from data/sp500.csv. Others use moomoo's industry (yfinance where moomoo has none).",
+        "Universe: every stock on NYSE, Nasdaq and NYSE American with market cap of at least US$500M (Nasdaq Trader listings and the Nasdaq.com screener; the floor was US$2B until 07/11/2026). "
+        "S&P 500 members use GICS sectors from data/sp500.csv. Others use yfinance industry names.",
         "Foreign filers without US-GAAP SEC data use yfinance financials, converted to US dollars at the day's rate.",
     ]
     html = TEMPLATE.replace("__DATA__", json.dumps({"meta": meta, "rows": rows, "holdings": hold}, ensure_ascii=False).replace("</", "<\\/"))

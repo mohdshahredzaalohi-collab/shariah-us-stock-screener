@@ -4,6 +4,7 @@ XBRL companyfacts can miss debt that a company tags with custom or dimensional t
 Writes data/sec_bs.json: {cik: {url, title, asof_header, rows: [[label, value_in_usd_m], ...]}} (resumable).
 Usage: python fetch_bs.py [cik cik ...]   (no args = every CIK in sec_repull.json)
 """
+import os
 import json
 import re
 import sys
@@ -15,7 +16,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "sec_bs.json"
-UA = {"User-Agent": "ShariahUSStockScreener/1.0 (set your contact email here)"}
+UA = {"User-Agent": os.environ.get("SEC_USER_AGENT", "ShariahUSStockScreener/1.0 (set SEC_USER_AGENT to your contact email)")}
 PAGES = [2, 4, 3, 5, 6, 7, 8]
 TITLE = re.compile(r"balance sheet|financial position|financial condition|condition\b|assets and liabilities", re.I)
 SKIP = re.compile(r"parenthetical|details|narrative|schedule|tables?\b|policies", re.I)

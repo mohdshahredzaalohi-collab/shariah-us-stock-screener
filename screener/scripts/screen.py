@@ -24,14 +24,23 @@ EXCLUDED_GICS = {
     "Multi-line Insurance", "Property & Casualty Insurance", "Reinsurance", "Insurance Brokers", "Mortgage REITs",
     "Tobacco", "Brewers", "Distillers & Vintners", "Casinos & Gaming",
 }
-# Stocks outside the S&P 500 have moomoo (Morningstar-style) industry names, not GICS. Same exclusions, other names.
+# Stocks outside the S&P 500 have yfinance (Morningstar-style) industry names, not GICS. Same exclusions, other names.
 EXCLUDED_INDUSTRY = ["Banks", "Asset Management", "Capital Markets", "Credit Services", "Insurance", "Financial Conglomerates",
                      "Mortgage Finance", "REIT - Mortgage", "Tobacco", "Brewers", "Wineries & Distilleries", "Gambling",
-                     "Resorts & Casinos", "Financial Data & Stock Exchanges", "Shell Companies"]
+                     "Resorts & Casinos", "Financial Data & Stock Exchanges", "Shell Companies",
+                     # Nasdaq.com industry names (used where yfinance gave none)
+                     "Investment Managers", "Investment Bankers", "Finance: Consumer Services", "Finance Companies",
+                     "Finance/Investors Services", "Insurers", "Savings Institutions", "Diversified Financial Services",
+                     "Multi-Sector Companies", "Trusts Except Educational"]
 REVIEW_INDUSTRY = {"Aerospace & Defense": "Defence: most indices allow, KMI excludes explosives",
                    "Lodging": "Alcohol or gaming revenue not measured", "Restaurants": "Alcohol or pork revenue not measured",
                    "Entertainment": "Content revenue not measured", "Broadcasting": "Content revenue not measured",
-                   "Travel Services": "Alcohol or gaming revenue not measured"}
+                   "Travel Services": "Alcohol or gaming revenue not measured",
+                   "Real Estate Investment Trusts": "REIT type unknown: mortgage REITs fail the business screen",
+                   "Hotels/Resorts": "Alcohol or gaming revenue not measured", "Military/Government": "Defence: most indices allow, KMI excludes explosives",
+                   "Ordnance": "Defence: most indices allow, KMI excludes explosives",
+                   "Beverages (Production": "Alcohol revenue not measured", "Amusement & Recreation": "Gaming revenue not measured",
+                   "Movies/Entertainment": "Content revenue not measured", "Food Chains": "Alcohol or pork revenue not measured"}
 # Judgement calls from CLAUDE.md's "known for" clause. Listed so the user can overrule them.
 NAMED_EXCLUDE = {"HRL": "Pork products are a core line", "TSN": "Pork products are a core line",
                  "SFD": "Pork products are a core line"}
@@ -268,7 +277,7 @@ def main():
             flags.append(f"Check debt: interest expense is {implied:.0%} of debt, so debt may be understated")
         ms, ss = num(m["issued_shares_m"]), r.get("sec_shares_m")
         if ms and ss and abs(ms / ss - 1) > 0.15:
-            flags.append(f"Share count differs: moomoo {ms:,.0f}M, SEC cover page {ss:,.0f}M (multi-class stocks often do)")
+            flags.append(f"Share count differs: market-data {ms:,.0f}M, SEC cover page {ss:,.0f}M (multi-class stocks often do)")
         if r.get("asof") and r["asof"] < "2026-04-01":
             flags.append("Balance sheet older than 7 months")
         assets = r.get("assets_m") or ov("assets_m")
@@ -299,13 +308,13 @@ def main():
                       "debt_new": debt_new, "debt_how": src, "debt_status": debt_status, "debt_used": debt, "implied_rate": implied,
                       "tags_recent": ",".join(r.get("debt_tags_recent", [])),
                       "assets_new": r.get("assets_m"), "assets_csv": ov("assets_m"), "sec_shares_m": r.get("sec_shares_m"),
-                      "moomoo_shares_m": num(m["issued_shares_m"])})
+                      "mkt_shares_m": num(m["issued_shares_m"])})
 
         price, mcap = num(m["price"]), num(m["mcap_m"])
         a24, a36 = num(m["avg_mcap_24m"]), num(m["avg_mcap_36m"])
-        if mcap is None and price and r.get("sec_shares_m"):  # moomoo has no cap or share count for REITs
+        if mcap is None and price and r.get("sec_shares_m"):  # the quote source has no cap or share count for REITs
             mcap = price * r["sec_shares_m"]
-            flags.append("Market cap = moomoo price x SEC cover-page shares")
+            flags.append("Market cap = quote price x SEC cover-page shares")
             c = closes[sym].dropna() if sym in closes else None
             if c is not None and len(c) >= 24:
                 a24 = float(c.tail(24).mean() * r["sec_shares_m"])
@@ -316,7 +325,7 @@ def main():
                 import yfinance as yf
                 yf_shares = float(yf.Ticker(sym.replace(".", "-")).fast_info["shares"]) / 1e6
                 mcap = price * yf_shares
-                flags.append("Market cap = moomoo price x yfinance shares")
+                flags.append("Market cap = quote price x yfinance shares")
                 c = closes[sym].dropna() if sym in closes else None
                 if c is not None and len(c) >= 24:
                     a24 = float(c.tail(24).mean() * yf_shares)
@@ -347,7 +356,7 @@ def main():
                     flags.append(why)
                     break
             if sub == "Unknown":
-                flags.append("No industry from moomoo: business screen not run")
+                flags.append("No industry from yfinance: business screen not run")
         if sym in REVIEW_NAMES:
             flags.append(REVIEW_NAMES[sym])
 
