@@ -1,4 +1,4 @@
-# Shariah US Stock Screener
+﻿# Shariah US Stock Screener
 
 Open-source Shariah screening for US-listed stocks (NYSE, Nasdaq, NYSE American, market cap of at least US$500M).
 Every ratio traces to an SEC filing or a price source, and missing data shows as N/A, never a guess.
@@ -16,7 +16,7 @@ SC Malaysia, Pakistan KMI and Indonesia DSN-MUI. Steps:
 Outputs: `screener/dashboard.html` (offline, single file), `screener/lookup.html`, and `screener/data/screened.json|csv`.
 
 `multicheck/` is an optional tool that cross-checks a ticker against public Shariah websites and SPUS holdings.
-Scraped verdicts are **not** included in this repo. Respect each site's terms before running it.
+Its collected verdicts are included (see the last section). Respect each site's terms before running it yourself.
 
 ## Data sources
 SEC XBRL (data.sec.gov), S&P 500 constituents, SP Funds ETF holdings, Nasdaq Trader symbol directory, the
